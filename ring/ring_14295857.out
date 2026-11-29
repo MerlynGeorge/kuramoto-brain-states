@@ -1,0 +1,14 @@
+TEST 1: equal connections (N = 1001, k = 500 = (N-1)/2), compared with all-to-all
+  ring on 1 rank(s): max |r(ring) - r(all-to-all)| = 0.000000e+00
+  ring on 2 rank(s): max |r(ring) - r(all-to-all)| = 0.000000e+00
+TEST 2: same results on different numbers of ranks (N = 1000, k = 5)
+  P=2 vs P=1: max |dr| = 0.000000e+00
+  P=4 vs P=1: max |dr| = 0.000000e+00
+TEST 3: overlap off (0) and on (1), N = 100000, k = 50, 4 ranks, 3 repeats
+  (lines: run time & communication time in seconds)
+  Overlap=0: CPU & COMT = 9.814013e-01 6.409463e-03
+  Overlap=1: CPU & COMT = 9.620203e-01 5.009052e-03
+  Overlap=0: CPU & COMT = 9.641191e-01 7.862238e-03
+  Overlap=1: CPU & COMT = 9.800696e-01 1.827686e-03
+  Overlap=0: CPU & COMT = 9.719262e-01 6.130229e-03
+  Overlap=1: CPU & COMT = 9.782918e-01 2.662091e-03

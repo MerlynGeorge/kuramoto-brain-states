@@ -1,0 +1,20 @@
+# compiled programs
+all_to_all/kuramoto
+all_to_all/kuramoto_mpi
+ring/kuramoto_ring
+community/kuramoto_comm
+*.o
+
+# files the scripts generate
+all_to_all/conditions/
+all_to_all/cond_tmp/
+all_to_all/sweep.dat
+all_to_all/out_p*.txt
+all_to_all/tab_p*.txt
+ring/ring_tmp/
+community/comm_tmp/
+
+# misc
+.idea/
+__pycache__/
+.DS_Store
