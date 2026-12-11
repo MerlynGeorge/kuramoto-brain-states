@@ -1,6 +1,6 @@
 # Kuramoto synchrony in C/MPI: animations
 
-CSCI 596 final project (USC, Fall 2026) by Merlyn George. A parallel C/MPI simulation of the Kuramoto model of coupled oscillators, with Python used only for visualization. The coupling conditions are loose analogies to brain states, not claims about real brains.
+A parallel C/MPI simulation of the Kuramoto model of coupled oscillators, with Python used only for visualization. The coupling conditions are loose analogies to brain states, not claims about real brains.
 
 ## Six coupling conditions
 

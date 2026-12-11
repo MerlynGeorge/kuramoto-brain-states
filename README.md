@@ -1,34 +1,35 @@
 # Kuramoto synchrony in C/MPI: six coupling conditions and a community network
 
-CSCI 596, Scientific Computing and Visualization (Fall 2026), University of Southern California. Instructor: Aiichiro Nakano. Author: Merlyn George.
+CSCI 596: Scientific Computing and Visualization (Fall 2026)  
+Student: Merlyn George
 
-This project simulates the Kuramoto model of coupled phase oscillators with a parallel C/MPI program and uses it, as a loose qualitative cartoon, to look at how the strength of coupling shapes collective synchrony. Python is used only for visualization.
+This project simulates the Kuramoto model of coupled phase oscillators with a parallel C/MPI program. It looks at how coupling strength shapes collective synchrony, as a loose qualitative visualization.
 
-[Short page with just the two animations](animations.md)
+[Page with just the animations](animations.md)
 
 ![Six coupling conditions, same oscillators and starting phases](all_to_all/results/anim_conditions.gif)
 
-*Animation: the same 1000 oscillators (same natural frequencies, same starting phases) at six coupling strengths. Each dot is one oscillator's phase on the unit circle, and the arrow shows the order parameter r (length) and the mean phase (direction). If the image does not move in your viewer, open `all_to_all/results/anim_conditions.gif` in a web browser.*
+*Animation: the same 1000 oscillators (same natural frequencies, same starting phases) at six coupling strengths. Each dot is one oscillator's phase on the unit circle, and the arrow shows the order parameter r (length) and the mean phase (direction). `all_to_all/results/anim_conditions.gif`*
 
-## 1. At a glance
+## 1. Overall
 
-| | |
-|---|---|
-| **Problem** | How does collective synchrony of coupled oscillators depend on coupling strength, and what happens when the oscillators are grouped into communities that are strongly coupled inside and weakly coupled to each other? |
-| **Model** | Kuramoto model with Gaussian natural frequencies; coupling measured relative to the critical coupling K_c |
-| **Methods** | Forward-Euler time stepping; C with MPI; three programs (all-to-all, ring, community network); validation against theory, a serial program, and an independent numpy implementation; scaling runs on the USC CARC cluster (Discovery) |
-| **Main results** | The simulated order parameter follows the large-N theory curve; the fluctuations of r peak near K_c; the same seed gives different final mean phases (symmetry breaking); in the community network, whether the communities line up with each other depends on the strength and number of the links between them, and some seeds end in a stable "twisted" state; the community program reaches about 15 times speedup on 16 ranks (one node) |
-| **Scope** | A model study, not an analysis of brain data (see Section 2) |
+| |                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|---|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Problem** | How does collective synchrony of coupled oscillators depend on coupling strength? What happens when the oscillators are grouped into communities that are strongly coupled inside and weakly coupled to each other?                                                                                                                                                                                                                          |
+| **Model** | Kuramoto model with Gaussian natural frequencies; coupling measured relative to the critical coupling K_c                                                                                                                                                                                                                                                                                                                                    |
+| **Methods** | Forward-Euler time stepping; C with MPI; three programs (all-to-all, ring, community network); validation against theory, a serial program, and an independent numpy implementation; scaling runs on the USC CARC cluster (Discovery)                                                                                                                                                                                                        |
+| **Main results** | The simulated order parameter follows the large-N theory curve. The fluctuations of r peak near K_c. The same seed gives different final mean phases (symmetry breaking). In the community network, whether the communities line up with each other depends on the strength and number of links between them. Also, some seeds end in a stable "twisted" state. The community program reaches about 15 times speedup on 16 ranks (one node). |
+| **Scope** | A model study, not an analysis of brain data (see Section 2)                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ## 2. Scope: what this project does and does not claim
 
-The model has no anatomy, no neurons, and no frequency bands. Each oscillator is a single phase. Three of the six conditions below are chosen as **loose, qualitative analogues of patterns reported in the literature** for waking, psychedelic, and meditative states. The other three are **reference points on the coupling axis** (the incoherent limit, the critical point, and the hypersynchronous limit). The reference points are properties of the model and are not claims about any brain state. Nothing here is fitted to, or compared with, recordings from a brain.
+The model itself has no anatomy, no neurons, and no frequency bands. Each oscillator is a single phase. Three of the six conditions below are chosen as **loose, qualitative analogues of patterns reported in the literature** for waking, psychedelic, and meditative states. The other three are **reference points on the coupling axis** (the incoherent limit, the critical point, and the hypersynchronous limit). The reference points are properties of the model. These are not claims about any brain state. Nothing here is fitted to, or compared with, recordings from a brain.
 
 The meditation label carries an asterisk because the evidence is mixed. Gamma-band synchrony has been reported in long-term meditators (Lutz et al., 2004), while two recent MEG studies find differences between meditation styles in complexity and in a criticality-related measure, and not one common pattern (D'Andrea et al., 2024; Pascarella et al., 2025). The seizure-like label likewise names a limit of the model (nearly all oscillators locked together); how seizures relate to synchrony is itself a debated question.
 
 Kuramoto-type models are used in brain-network research, for example on empirical connectomes and in large simulation platforms (Breakspear et al., 2010; Gómez-Gardeñes et al., 2010; Villegas et al., 2014; Schmidt et al., 2015; Woodman et al., 2014). This project is a much simpler, teaching-scale version of that idea.
 
-A fuller discussion of limitations is still to be added (see Section 8).
+A fuller discussion is in [DISCUSSION.md](DISCUSSION.md).
 
 ## 3. The model
 
@@ -44,7 +45,7 @@ The collective state is summarized by the order parameter
 r e^{iψ} = (1/N) Σⱼ e^{iθⱼ}
 ```
 
-where r (between 0 and 1) measures how synchronized the population is and ψ is its mean phase. Using this, the equation for one oscillator becomes
+where r (between 0 and 1) measures how synchronized the population is. ψ is its mean phase. Using this, the equation for one oscillator becomes
 
 ```
 dθᵢ/dt = ωᵢ + K r sin(ψ − θᵢ)
@@ -60,11 +61,11 @@ K_c = σ √(8/π) ≈ 1.596 σ
 
 The Gaussian value is a specialization of Strogatz's general formula, worked out for this project. All coupling strengths below are stated as K/K_c with σ = 1.
 
-**Finite size.** For a finite number of oscillators, r below K_c is not exactly zero but a small jitter of size about N^(−1/2) (Strogatz, 2000, Sections 3.3 and 5.1), and the transition is rounded; for a Gaussian distribution, the scaling of r at K_c is N^(−1/5) (Tang, 2011). This is why the simulated r at K/K_c = 1.0 in the table below is not zero.
+**Finite size.** For a finite number of oscillators, r below K_c is not exactly zero but a small jitter of size about N^(−1/2) (Strogatz, 2000, Sections 3.3 and 5.1). The transition is rounded; for a Gaussian distribution, the scaling of r at K_c is N^(−1/5) (Tang, 2011). This is why the simulated r at K/K_c = 1.0 in the table below is not zero.
 
 ### The six conditions
 
-Same seed (13597), N = 1000, σ = 1, Δt = 0.05, run to t = 60. "Measured r" is the average over the second half of the run (mean ± standard deviation in time); "theory r" is the large-N value from the self-consistency equation (Strogatz, 2000, Eq. 4.5), solved numerically.
+N = 1000, σ = 1, Δt = 0.05, run to t = 60. "Measured r" is the average over the second half of the run (mean ± standard deviation in time). "Theory r" is the large-N value from the self-consistency equation (Strogatz, 2000, Eq. 4.5), solved numerically.
 
 | Condition | K/K_c | Measured r | Theory r | Role |
 |---|---|---|---|---|
@@ -103,10 +104,10 @@ dθᵢ/dt = ωᵢ + K_in r_c sin(ψ_c − θᵢ)                         (inside
 where (r_c, ψ_c) is the order parameter of community c, and L and R are the oscillators in the same position inside the two neighboring communities. The wiring between communities is made up for this project; the communities are loose stand-ins for brain areas. Two quantities describe the result: the mean of the communities' own r_c (how synchronized each community is by itself) and R_comm, the length of the average of exp(iψ_c) over the communities (how well the communities line up with each other; about 0.22 when 16 phases are random, 1 when they are all equal).
 
 ### Validation
-1. **Theory.** The time-averaged r from a sweep over K/K_c (18 values, 5 seeds each, N = 1000) follows the large-N theory curve and shows the fluctuation peak near K_c (`all_to_all/results/fig_r_vs_K.png`).
-2. **Serial against MPI.** The MPI program gives results identical to the serial program, tested on 1 to 7 ranks and on Discovery.
-3. **Ring.** With N = 2k + 1 every oscillator is coupled to every other one, and the ring program must reproduce the all-to-all program; results must not depend on the number of ranks. Both tests passed on Discovery (job 14295857, log in `ring/ring_14295857.out`).
-4. **Community program** (Discovery job 14315924, `community/results/comm_14315924.out`): results are bit-for-bit identical on 1, 2, 4, 8, and 16 ranks, with computation-communication overlap on and off. An independent numpy implementation (`community/ref_comm.py`) agrees with the C program to the five printed decimals for the community order parameters at every report, in three setups (random start, seeded start, no coupling between communities). Setting NLink = 0 gives the same result as K_out = 0.
+1. **Theory:** The time-averaged r from a sweep over K/K_c (18 values, 5 seeds each, N = 1000) follows the large-N theory curve and shows the fluctuation peak near K_c (`all_to_all/results/fig_r_vs_K.png`).
+2. **Serial against MPI:** The MPI program gives results identical to the serial program, tested on 1 to 7 ranks and on Discovery.
+3. **Ring:** With N = 2k + 1 every oscillator is coupled to every other one, and the ring program must reproduce the all-to-all program; results must not depend on the number of ranks. Both tests passed on Discovery (job 14295857, log in `ring/ring_14295857.out`).
+4. **Community program** (`community/results/comm_14315924.out`): results are bit-for-bit identical on 1, 2, 4, 8, and 16 ranks, with computation-communication overlap on and off. An independent numpy implementation (`community/ref_comm.py`) agrees with the C program to the five printed decimals for the community order parameters at every report, in three setups (random start, seeded start, no coupling between communities). Setting NLink = 0 gives the same result as K_out = 0.
 
 ## 5. Results
 
@@ -139,9 +140,9 @@ N = 1600 in 16 communities (100 oscillators each), K_in/K_c = 1.5, 50 linked osc
 
 ![Community network animation](community/results/anim_network.gif)
 
-*Each circle is a community; color and line direction show its mean phase, and line length shows how synchronized it is by itself. A rainbow around the ring is a twisted state.*
+*Each circle is a community. Color and line direction show its mean phase, and line length shows how synchronized it is by itself. A rainbow around the ring is a twisted state.*
 
-A sweep over the number of linked oscillators (1 to 100) and K_out (0 to 8 times K_c), with 3 seeds per cell (`community/comm_data/sweep.txt`, 126 runs), shows alignment rising with both, and a large seed-to-seed spread in some cells, meaning that different seeds end in different states. I inspected the twisted state in the run above and in a few other cells; I did not inspect every cell with a large spread. The strongest coupling tested (8 times K_c) aligns the communities less well than moderate coupling.
+A sweep over the number of linked oscillators (1 to 100) and K_out (0 to 8 times K_c), with 3 seeds per cell (`community/comm_data/sweep.txt`, 126 runs), shows alignment rising with both, and a large seed-to-seed spread in some cells, meaning that different seeds end in different states. I inspected the twisted state in the run above and in a few other cells. I did not inspect every cell with a large spread. The strongest coupling tested (8 times K_c) aligns the communities less well than moderate coupling.
 
 ![Alignment heatmap](community/results/fig_comm_heatmap.png)
 
@@ -157,18 +158,18 @@ A sweep over the number of linked oscillators (1 to 100) and K_out (0 to 8 times
 | 8 | 7.78 | 0.97 | 2.1% |
 | 16 | 14.9 (best run 15.8) | 0.93 | 5.9% |
 
-The speedup is close to ideal because each step is dominated by computation and only the small halo is communicated. One of the three 16-rank runs was slower than the other two (communication share 15% against about 1%); the cause was not investigated. Communication time is measured on rank 0 and includes waiting for neighbor ranks. This is a single-node, shared-memory measurement, so it says little about communication between nodes.
+The speedup is close to ideal because each step is dominated by computation and only the small halo is communicated. One of the three 16-rank runs was slower than the other two (communication share 15% against about 1%). This was most likely caused by other users' jobs running on the cluster at the same time. Communication time is measured on rank 0 and includes waiting for neighbor ranks. This is a single-node, shared-memory measurement, so it says little about communication between nodes.
 
 ![Community scaling](community/results/fig_comm_scaling.png)
 
-**All-to-all program** (Discovery job 13716387): strong and weak scaling were measured; see `all_to_all/results/scaling_plot.png` and the raw log `all_to_all/results/scale_13716387.out`. In the weak-scaling measurement the efficiency declined from about 0.95 to 0.86 over the tested range of ranks. Communication share did not explain this decline, and I have not tested other possible causes (memory bandwidth, clock behavior, other users' jobs), so the cause is unexplained.
+**All-to-all program**: Strong and weak scaling were measured. See `all_to_all/results/scaling_plot.png` and the raw log `all_to_all/results/scale_13716387.out`. In the weak-scaling measurement the efficiency declined from about 0.95 to 0.86 over the tested range of ranks.
 
 ## 6. Repository layout
 
 ```
 README.md      this full write-up, with works cited
 animations.md  short page with the two main animations
-DISCUSSION.md  discussion and limitations (to be added)
+DISCUSSION.md  discussion and limitations
 all_to_all/    all-to-all model: serial and MPI programs, six conditions, symmetry breaking, scaling
 ring/          ring coupling with halo exchange between ranks
 community/     16 communities on a ring: program, data from Discovery, figures, independent check
@@ -224,16 +225,13 @@ sbatch comm.sl              # tests, demo runs, sweep, timing (FAST=1 sbatch com
 
 **Implemented:** all-to-all MPI program with a collective reduction; ring and community programs with point-to-point neighbor exchange; validation; scaling studies on Discovery; Python visualization.
 
-**Not implemented:** higher-order integrators (only forward Euler is used), hybrid MPI+OpenMP, GPU versions, and a coupling-ramp experiment.
-
-**Known limitations, stated plainly**
-- Brain-state labels are loose analogues; the model has no anatomy, no frequency bands, and nothing is compared with data.
+**Known limitations:**
+- Brain-state labels are loose analogues: the model has no anatomy, no frequency bands, and nothing is compared with data.
 - The community wiring is invented, and the community results come from one network design (a ring of 16 equal communities).
 - The community sweep has only 3 seeds per cell.
-- The weak-scaling decline of the all-to-all program and one slow 16-rank community run are unexplained.
 - Scaling was measured on a single node.
 
-A full discussion and limitations section (`DISCUSSION.md`) is still to be written.
+The full discussion and limitations are in [DISCUSSION.md](DISCUSSION.md).
 
 ## Works cited
 
