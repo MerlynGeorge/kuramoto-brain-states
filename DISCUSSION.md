@@ -1,8 +1,8 @@
-# Discussion and limitations
+# Discussion and Limitations
 
 This file accompanies the [README](README.md). Citations are in the README's works cited.
 
-## 1.  The Results 
+## 1.  Results 
 
 **The code solves the model correctly.** The simulated order parameter r follows the large-N theory curve above the critical coupling K_c (Strogatz, 2000). At K/K_c = 1.5 it agrees with theory (0.830 measured at N = 1000 against 0.850 predicted; the seed-to-seed spread at that setting is about 0.014). The MPI programs reproduce the serial program, and the community program gives identical results on 1 to 16 ranks and agrees with an independent numpy implementation.
 
@@ -14,7 +14,7 @@ This file accompanies the [README](README.md). Citations are in the README's wor
 
 **The parallel design works at the scale tested.** In the community program, only the phases of the linked oscillators cross rank boundaries. On one node of Discovery the speedup was about 14.9 on 16 ranks (efficiency 0.93), with communication about 6% of run time.
 
-## 2. What this does and does not say about brains
+## 2. What This Does Not Say About Brains
 
 The brain-state labels are a motivation. It is not a result of the modeling. The six K/K_c values were chosen as illustrative points on the coupling axis: three loosely echo patterns discussed in the entropic-brain and criticality literature (Carhart-Harris et al., 2014; Cocchi et al., 2017), and three are reference points of the model itself. Nothing here was fitted to or compared with recordings, so the simulations cannot tell us whether any real state sits near any of these couplings.
 
@@ -42,7 +42,7 @@ What the project supports: a clear, checked demonstration of how collective sync
 - The community and all-to-all programs were not compared at equal problem size, so the scaling results are not a comparison of the two designs.
 - The physics runs (N = 1000 to 1600) are small enough to run serially in seconds. The scaling tests use N = 1.6 million to give MPI something to do. MPI is demonstrated here, not needed for the physics studied.
 
-## 4. What I would check next
+## 4. What To Check Next
 
 - More seeds and finer K_out steps for the community sweep, and a search for what decides whether a seed ends aligned or twisted.
 - A coupling-ramp experiment (increase K slowly, then decrease it) to look for lag between the two directions.
@@ -50,7 +50,7 @@ What the project supports: a clear, checked demonstration of how collective sync
 - Multi-node scaling runs, and a profile of the weak-scaling decline.
 - Other community layouts (for example, different sizes or a small-world arrangement) to see which community results depend on the ring.
 
-## 5. Kuramoto models in brain research
+## 5. Kuramoto Models In Brain Research
 
 In the studies cited, the main change from this project is the coupling. Each oscillator stands for a brain region, and the coupling between regions comes from measured anatomy and not from a made-up layout. Gómez-Gardeñes et al. (2010) modeled each cortical area of the cat as a phase oscillator with its own frequency, coupled through a weighted network whose link weights are axon densities. It was seen that synchronization moved from a modular pattern to one led by a few highly connected areas as coupling increased. Schmidt et al. (2015) used connections derived from diffusion imaging in humans and found that hub regions led the functional modules into synchrony. Villegas et al. (2014) ran the model on a human connectome network of 998 nodes. Breakspear et al. (2010) discuss what the Kuramoto model implies for cortical oscillations, and TheVirtualBrain is an example of a software platform for whole-brain network simulation (Woodman et al., 2014).
 
